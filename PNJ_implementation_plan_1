@@ -1,0 +1,227 @@
+# PN Jewellers — Implementation Plan
+
+## Overview
+
+Build a luxury jewelry eCommerce platform inspired by Bluestone and Malabar Gold. The project consists of a **React (Vite) frontend** and a **Laravel 11 REST API backend**, connected to MySQL. The frontend uses Tailwind CSS, Framer Motion, React Three Fiber, and Zustand for state management.
+
+> [!IMPORTANT]
+> This is a large project. We will build **Phase 1–3 (frontend-first)** to get a working, visually stunning frontend with mock data, then layer in the Laravel backend in Phase 5. This lets us iterate on the UX rapidly.
+
+---
+
+## Phase 1: Project Setup & Design System
+
+### Frontend Scaffold
+
+#### [NEW] `frontend/` — Vite + React + Tailwind project
+
+Scaffolded via `npx -y create-vite@latest ./ --template react`. Then install:
+
+- `tailwindcss @tailwindcss/vite` (v4)
+- `framer-motion`
+- `@react-three/fiber @react-three/drei three`
+- `zustand`
+- `react-router-dom`
+- `react-icons`
+
+#### Folder structure
+
+```
+frontend/
+├── src/
+│   ├── components/     # Reusable UI (Button, Card, Badge, Navbar, Footer)
+│   ├── features/       # Feature modules (cart, auth, wishlist, checkout)
+│   ├── pages/          # Route-level pages (Home, Listing, Product, Cart, Checkout, Account)
+│   ├── hooks/          # Custom hooks (useScrollReveal, useParallax, use3DViewer)
+│   ├── services/       # API service layer
+│   ├── store/          # Zustand stores (cart, auth, ui)
+│   ├── assets/         # Images, GLB models, HDR maps
+│   ├── styles/         # Global CSS, design tokens
+│   └── data/           # Mock product/category data (used until backend is ready)
+```
+
+#### [NEW] Design System — `src/styles/index.css`
+
+Tailwind v4 `@theme` block defining:
+
+| Token | Value |
+|---|---|
+| `--color-primary` | `#2C2C2C` |
+| `--color-gold` | `#D4AF37` |
+| `--color-white` | `#FFFFFF` |
+| `--color-bg` | `#F8F8F8` |
+| `--font-heading` | `Playfair Display` |
+| `--font-body` | `Inter` |
+| `--font-accent` | `Montserrat` |
+
+Plus utility classes for gold shimmer animation, smooth transitions, and glassmorphism effects.
+
+---
+
+## Phase 2: Homepage & 3D Hero
+
+### [NEW] `src/components/Navbar.jsx`
+Sticky transparent navbar with gold logo, nav links, cart/wishlist/user icons. Backdrop blur on scroll.
+
+### [NEW] `src/components/Footer.jsx`
+Multi-column footer with links, social icons, newsletter, copyright.
+
+### [NEW] `src/pages/Home.jsx`
+Full homepage composed of section components:
+
+### [NEW] `src/components/home/HeroSection.jsx`
+- Fullscreen 3D scene using React Three Fiber
+- Floating jewelry model (torus knot / ring geometry as placeholder until real GLB loaded)
+- Slow auto-rotation + mouse-based parallax
+- Metallic gold material with environment reflections
+- Overlay text: "Timeless Elegance, Crafted for You" + CTA button
+
+### [NEW] `src/components/home/FeaturedCollections.jsx`
+- Horizontal scrollable carousel
+- Product cards with hover tilt (CSS transform perspective) + gold shimmer overlay
+
+### [NEW] `src/components/home/CategoryTiles.jsx`
+- Grid of 4 category tiles (Rings, Chains, Earrings, Bridal)
+- Generated images for each tile
+- Hover zoom + gold border reveal
+
+### [NEW] `src/components/home/TrustBadges.jsx`
+- Row of badges: BIS Hallmark, 100% Certified, Free Shipping, Easy Returns
+
+### [NEW] `src/components/home/Testimonials.jsx`
+- Carousel of customer testimonials with star ratings
+
+### [NEW] `src/components/home/Newsletter.jsx`
+- Email capture with gold-accented input + CTA
+
+---
+
+## Phase 3: Product Experience
+
+### [NEW] `src/pages/ProductListing.jsx`
+- Grid of product cards
+- Sidebar filters: price range, metal type, stone, category
+- Sort dropdown: price (low/high), popularity, newest
+- Animated card entrance (staggered fade-up)
+
+### [NEW] `src/pages/ProductDetail.jsx`
+- Split layout: left = 3D viewer / image gallery, right = product info
+- 3D Viewer component (React Three Fiber):
+  - Drag to rotate (OrbitControls)
+  - Scroll to zoom
+  - Lighting preset buttons (Studio / Warm / Daylight)
+  - Metallic + gem shader materials
+- Product customization: metal type, stone type, size dropdowns
+- Price display with customization-based updates
+- Trust section: certifications, return policy badge, star reviews
+
+### [NEW] `src/components/product/ProductCard.jsx`
+- Reusable card with image, name, price, wishlist icon
+- 3D hover tilt + gold shimmer border
+
+### [NEW] `src/components/product/Viewer3D.jsx`
+- Standalone 3D viewer component with OrbitControls, HDR environment, lighting presets
+
+### [NEW] `src/components/product/ImageGallery.jsx`
+- Thumbnails + main image with zoom-on-hover
+
+---
+
+## Phase 4: eCommerce Flow
+
+### [NEW] `src/store/cartStore.js` (Zustand)
+- Add/remove/update items, persistent via `localStorage`
+
+### [NEW] `src/store/authStore.js` (Zustand)
+- User auth state, token management
+
+### [NEW] `src/store/wishlistStore.js` (Zustand)
+- Wishlist management with `localStorage` persistence
+
+### [NEW] `src/pages/Cart.jsx`
+- Cart items list with quantity controls, remove button
+- Price summary with subtotal → tax → total
+- "Proceed to Checkout" CTA
+
+### [NEW] `src/pages/Checkout.jsx`
+- Multi-step form: Address → Payment → Confirmation
+- Step indicator with progress bar
+- Payment integration placeholder (Razorpay/Stripe ready)
+
+### [NEW] `src/pages/Account.jsx`
+- Profile info, order history, wishlist view
+
+### [NEW] `src/pages/Login.jsx` / `src/pages/Register.jsx`
+- Auth forms with validation, gold-accented inputs
+
+---
+
+## Phase 5: Supabase Integration (Replacement)
+
+Objective: Integrate Supabase as the full backend solution for authentication, database, storage, and APIs, replacing Laravel completely.
+
+### Tasks:
+
+1. **Supabase Setup**
+   - Create Supabase project
+   - Configure environment variables (`.env.local`)
+   - Install Supabase client: `npm install @supabase/supabase-js`
+   - Initialize Supabase connection in `src/services/supabase.js`
+
+2. **Authentication System**
+   - Replace mock auth in `src/store/authStore.js` with Supabase Auth
+   - Implement Register, Login, Logout, and Session persistence
+   - Protect routes (Account, Checkout) using auth state
+
+3. **Database Schema (Supabase)**
+   Create tables with appropriate RLS policies:
+   - `profiles` (linked to `auth.users`)
+   - `products` (id, name, slug, description, price, category_id, metal_type, stone_type, images, model_3d_url)
+   - `categories` (id, name, slug, image_url)
+   - `orders` (id, user_id, total, status, address_json)
+   - `order_items` (id, order_id, product_id, quantity, price)
+   - `cart_items` (optional, can stay local or sync)
+   - `reviews` (id, user_id, product_id, rating, comment)
+   - `wishlist` (id, user_id, product_id)
+
+4. **Product Data Integration**
+   - Replace mock data in `src/data/` with Supabase queries
+   - Fetch products dynamically in `ProductListing.jsx` and `ProductDetail.jsx`
+   - Implement server-side filtering and sorting using Supabase JS client
+
+5. **Cart & Orders**
+   - Implement order creation flow in `Checkout.jsx`
+   - Save user orders to Supabase `orders` and `order_items` tables
+   - Connect checkout UI to real data and update inventory
+
+6. **Storage Integration**
+   - Create Supabase Storage buckets for `products` and `models`
+   - Upload and serve product images and 3D models (GLB/GLTF)
+
+7. **API Layer**
+   - Abstract all database calls into `src/services/supabase.js`
+   - Ensure clean separation of data fetching logic from UI components
+
+---
+
+## Phase 6: Final Polish & Optimization
+
+- **Performance**: Implement lazy loading for 3D models and images; use code splitting.
+- **Micro-interactions**: Refine Framer Motion transitions and hover effects.
+- **Error Handling**: Add robust loading states and error boundaries for all Supabase calls.
+- **Mobile**: Final responsive QA pass for touch interactions.
+- **SEO**: Add basic meta tags and structured data for products.
+
+---
+
+## Verification Plan
+
+### Technical Verification
+1. **Auth**: Verify registration and login create users in Supabase dashboard.
+2. **Database**: Verify product queries return data and filters work as expected.
+3. **Storage**: Verify 3D models load correctly from Supabase Storage.
+4. **Orders**: Verify successful checkout creates entries in `orders` and `order_items`.
+
+### Manual User Review
+- User reviews the integration of real data vs mock data.
+- User tests the checkout flow with their own Supabase project (if applicable).
